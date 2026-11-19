@@ -441,20 +441,76 @@ python tools/eval_boundary_sen2.py \
 ```
 
 ### 6. Live Interactive Web Demo Studio
-Launch the local web inference studio with 3-panel publication comparison: **(a) Remote Sensing Image (RGB)**, **(b) Ground Truth Annotation**, and **(c) BoundaryVMambaUNet (Proposed)**. The studio supports on-the-fly dynamic switching between **LoveDA Aerial** and **Sentinel-2 LULC Satellite** datasets.
+Launch the local web inference studio with 3-panel publication comparison: **(a) Aerial Image (RGB)**, **(b) Ground Truth Annotation**, and **(c) BoundaryVMambaUNet (Proposed)**. The demo supports **15 sample LoveDA validation tiles** (8 Urban + 7 Rural) with diverse land cover scenarios, plus custom image upload with optional ground truth mask.
 
-#### 🏙️ LoveDA Aerial Benchmark (0.3m High-Resolution)
+#### 🎨 Color Palette (Original Demo Style)
+All visualizations use a unified color scheme for immediate class recognition:
+- **Agricultural / Field**: Lime Green `#84cc16` (includes background + agricultural merged)
+- **Building**: Red `#ef4444`
+- **Road**: Yellow `#facc15`
+- **Water**: Cyan `#06b6d4`
+- **Barren**: Purple `#a855f7`
+- **Forest**: Dark Green `#15803d`
+
+#### 🏙️ Example Visualizations
+
+**Rural Scene #2527 - Mixed Agricultural Landscape**
+![Rural Mixed Agricultural](assets/web_app_demo_rural_2527.png)
+*Demonstrates model performance on rural farmland with scattered water bodies, roads, and forest patches. GT shows dominant lime (fields), cyan (water bodies), yellow (road network), red (farm buildings), and dark green (forest corridors).*
+
+**Urban Scene #3515 - Dense Residential Development**
+![Urban Residential Dense](assets/web_app_demo_urban_3515.png)
+*High-density residential area with building complexes, internal road grid, and surrounding agricultural buffer zones. Model accurately delineates building footprints (red), road network (yellow), and field boundaries (lime).*
+
+**Rural Scene #2524 - Agricultural with Water Features**
+![Rural Agricultural Water](assets/web_app_demo_rural_2524.png)
+*Predominantly agricultural tile (lime) with cyan water features and yellow road crossing. Shows model's ability to detect small water bodies and maintain clean field-water boundaries.*
+
+**Urban Scene #3518 - Mixed Urban Development**
+![Urban Mixed Development](assets/web_app_demo_urban_3518.png)
+*Complex urban scene with high building density (red), orthogonal road grid (yellow), and peripheral lime agricultural zones. Demonstrates accurate boundary detection between urban core and rural fringe.*
+
+#### 📊 Web Demo Features
+
+**Sample Tile Gallery (15 tiles)**
+```
+Urban Tiles:    #3514 (84% fields), #3515 (mixed), #3516 (27% buildings),
+                #3517 (54% water), #3518 (mixed), #3519 (100% water),
+                #3520 (mixed), #3521 (mixed)
+
+Rural Tiles:    #2522 (51% agricultural), #2523 (63% background),
+                #2524 (70% water), #2525-#2528 (mixed rural)
+```
+
+**Interactive Controls**
+- **Boundary Threshold Slider**: Adjust edge detection sensitivity (1-15%, default 5%)
+- **View Modes**: Toggle between original/GT/prediction/boundaries
+- **Real-time Inference**: ~450ms per 1024×1024 tile on RTX 2000 Ada
+- **Class Statistics**: Side-by-side Pred vs GT percentage comparison
+
+**Custom Image Upload**
+- Upload your own aerial imagery (any size, auto-resized to 1024×1024)
+- Optionally upload ground truth mask (raw LoveDA format: values 0-7)
+- See prediction + optional GT comparison with same color scheme
+
+#### 🛰️ Previous Demo Versions (Legacy)
+
+**LoveDA Aerial Benchmark (0.3m High-Resolution)**
 ![LoveDA Live Interactive Web Demo Studio](assets/web_app_demo_loveda.png)
 
-#### 🛰️ Sentinel-2 LULC Benchmark (10m Satellite Imagery)
+**Sentinel-2 LULC Benchmark (10m Satellite Imagery)**
 ![Sentinel-2 LULC Live Interactive Web Demo Studio](assets/web_app_demo_sen2.png)
+
+#### 🚀 Launch Instructions
 
 ```bash
 # Activate environment and run web studio
 source /home/admin/venvs/geospatial/bin/activate
 python web_app.py
 ```
-Open **`http://localhost:8000`** in any web browser to test sample tiles or upload custom satellite/aerial imagery.
+Open **`http://localhost:8000`** in any web browser to explore the 15 sample tiles or upload custom imagery.
+
+**Requirements**: FastAPI, Uvicorn (installed with dependencies above)
 
 ---
 

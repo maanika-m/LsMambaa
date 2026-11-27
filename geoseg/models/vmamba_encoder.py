@@ -732,20 +732,22 @@ class VSSM(nn.Module):
             True if weights were successfully loaded, False otherwise.
         """
         resolved_path = None
-        candidates = [
-            ckpt_path,
-            os.path.join(os.getcwd(), ckpt_path) if ckpt_path else None,
-            os.path.join(os.getcwd(), "model_weights", os.path.basename(ckpt_path)) if ckpt_path else None,
-        ]
-        if ckpt_path == "model_weights/vmamba_tiny_e292.pth" or ckpt_path is True:
+        candidates = []
+        if ckpt_path and isinstance(ckpt_path, str):
+            candidates.extend([
+                ckpt_path,
+                os.path.join(os.getcwd(), ckpt_path),
+                os.path.join(os.getcwd(), "model_weights", os.path.basename(ckpt_path)),
+            ])
+        if ckpt_path in [None, True, "model_weights/vmamba_tiny_e292.pth", "vmamba_tiny_e292.pth"]:
             candidates.append(os.path.join(os.getcwd(), "model_weights", "vmamba_tiny_e292.pth"))
+
         for c in candidates:
             if c and os.path.isfile(c):
                 resolved_path = c
                 break
 
         if resolved_path is None:
-            # Only attempt official download if the requested path is the default VMamba-Tiny checkpoint
             is_default = ckpt_path in [None, True, "model_weights/vmamba_tiny_e292.pth", "vmamba_tiny_e292.pth"]
             if is_default:
                 official_url = "https://github.com/MzeroMiko/VMamba/releases/download/%23v0cls/vssmtiny_dp01_ckpt_epoch_292.pth"

@@ -84,7 +84,7 @@ class BoundaryVMambaUNet(nn.Module):
         use_checkpoint: bool = True,
         use_boundary_heads: bool = True,
         gated_levels: Tuple[int, ...] = (3, 2, 1),
-        strict_pretrained: bool = False,
+        strict_pretrained: bool = True,
     ):
         super().__init__()
         self.use_boundary_heads = bool(use_boundary_heads)

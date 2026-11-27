@@ -734,28 +734,32 @@ class VSSM(nn.Module):
         resolved_path = None
         candidates = [
             ckpt_path,
-            os.path.join(os.getcwd(), ckpt_path),
-            os.path.join(os.getcwd(), "model_weights", os.path.basename(ckpt_path)),
-            os.path.join(os.getcwd(), "model_weights", "vmamba_tiny_e292.pth"),
-            "/home/admin/Desktop/mamba/third_party/VMamba/checkpoints/vmamba_tiny_e292.pth",
+            os.path.join(os.getcwd(), ckpt_path) if ckpt_path else None,
+            os.path.join(os.getcwd(), "model_weights", os.path.basename(ckpt_path)) if ckpt_path else None,
         ]
+        if ckpt_path == "model_weights/vmamba_tiny_e292.pth" or ckpt_path is True:
+            candidates.append(os.path.join(os.getcwd(), "model_weights", "vmamba_tiny_e292.pth"))
         for c in candidates:
             if c and os.path.isfile(c):
                 resolved_path = c
                 break
 
         if resolved_path is None:
-            # Attempt download from official MzeroMiko/VMamba releases
-            official_url = "https://github.com/MzeroMiko/VMamba/releases/download/%23v2/vmamba_tiny_e292.pth"
-            target_dir = os.path.join(os.getcwd(), "model_weights")
-            os.makedirs(target_dir, exist_ok=True)
-            target_path = os.path.join(target_dir, "vmamba_tiny_e292.pth")
-            print(f"[VMambaEncoder] Checkpoint not found at '{ckpt_path}'. Downloading official VMamba-Tiny from:\n  {official_url}\n  -> {target_path}")
-            try:
-                torch.hub.download_url_to_file(official_url, target_path)
-                resolved_path = target_path
-            except Exception as e:
-                print(f"[VMambaEncoder] ERROR: Failed to download official VMamba-Tiny checkpoint: {e}")
+            # Only attempt official download if the requested path is the default VMamba-Tiny checkpoint
+            is_default = ckpt_path in [None, True, "model_weights/vmamba_tiny_e292.pth", "vmamba_tiny_e292.pth"]
+            if is_default:
+                official_url = "https://github.com/MzeroMiko/VMamba/releases/download/%23v0cls/vssmtiny_dp01_ckpt_epoch_292.pth"
+                target_dir = os.path.join(os.getcwd(), "model_weights")
+                os.makedirs(target_dir, exist_ok=True)
+                target_path = os.path.join(target_dir, "vmamba_tiny_e292.pth")
+                print(f"[VMambaEncoder] Checkpoint not found at '{ckpt_path}'. Downloading official VMamba-Tiny from:\n  {official_url}\n  -> {target_path}")
+                try:
+                    torch.hub.download_url_to_file(official_url, target_path)
+                    resolved_path = target_path
+                except Exception as e:
+                    print(f"[VMambaEncoder] ERROR: Failed to download official VMamba-Tiny checkpoint: {e}")
+                    return False
+            else:
                 return False
 
         print(f"\n{'=' * 75}")

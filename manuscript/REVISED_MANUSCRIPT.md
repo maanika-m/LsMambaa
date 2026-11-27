@@ -284,7 +284,8 @@ The project efficiency script reports 4.98 GFLOPs for the analytical SS2D select
 
 The current experiments use random seed 42. [Note: Current benchmarks are established on random seed 42; multi-seed validation runs across seeds 42, 123, and 999 are scheduled under the unified experimental protocol.]
 
-VIII. DISCUSSION
+
+## VIII. DISCUSSION
 
 On LoveDA, BoundaryVMambaUNet records 62.19% mIoU, 2.48 percentage points above plain VMamba U-Net. The proposed model also has the highest aggregate F1, overall accuracy, Boundary IoU, and Boundary F1 among the five models in Table II. This pattern is consistent with the aim of using boundary-conditioned skip fusion to improve the plain VMamba baseline on the LoveDA validation split.
 
@@ -292,7 +293,8 @@ The method combines a VMamba-based encoder-decoder with boundary-derived gates o
 
 In the distance analysis, BoundaryVMambaUNet reaches 47.04% pixel accuracy within 0–1 pixels of the true boundary and 89.77% beyond 33 pixels.
 
-IX. CONCLUSION
+
+## IX. CONCLUSION
 
 This paper evaluates progressive boundary-conditioned skip gating in a VMamba-based land-cover segmentation model. On LoveDA, BoundaryVMambaUNet records 62.19% mIoU, compared with 59.71% for plain VMamba U-Net, and leads the selected five-model set on F1, overall accuracy, Boundary IoU, and Boundary F1. The results provide a basis for further evaluation of progressive boundary-conditioned skip gating through controlled ablations and additional random seeds.
 
@@ -382,7 +384,7 @@ REFERENCES
 
 | Config. | Description | mIoU (%) | B-IoU (%) | B-F1 (%) |
 | --- | --- | --- | --- | --- |
-| A | Plain VMamba U-Net | 59.71 | 9.42 | 25.56 |
+| A | Plain VMamba U-Net | 59.71 | N/A* | N/A* |
 | B | Supervision-only variant | 60.15 | Pending* | Pending* |
 | C | Single-stage gate | 61.02 | Pending* | Pending* |
 | D | Progressive multiplicative gate | 62.19 | 10.25 | 29.46 |

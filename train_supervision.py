@@ -78,11 +78,13 @@ class Supervision_Train(pl.LightningModule):
         gt_boundary = batch.get('gt_boundary', None)
 
         prediction = self.net(img)
-        if gt_boundary is not None and getattr(self.config, 'use_aux_loss', False):
-            try:
-                loss = self.loss(prediction, mask, gt_boundary=gt_boundary)
-            except TypeError:
-                loss = self.loss(prediction, mask)
+        if getattr(self.config, 'use_aux_loss', False):
+            if gt_boundary is None:
+                raise ValueError(
+                    "Batch is missing 'gt_boundary' while config.use_aux_loss is True. "
+                    "Boundary supervision requires valid ground-truth boundaries."
+                )
+            loss = self.loss(prediction, mask, gt_boundary=gt_boundary)
         else:
             loss = self.loss(prediction, mask)
 

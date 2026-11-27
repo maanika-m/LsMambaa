@@ -40,30 +40,54 @@ __all__ = ["BoundaryVMambaLoss"]
 # Boundary GT extraction
 # =====================================================================
 
-def _extract_boundary(mask: Tensor) -> Tensor:
+def _extract_boundary(
+    mask: Tensor,
+    connectivity: int = 8,
+    ignore_index: Optional[int] = None,
+) -> Tensor:
     """
-    Derive a binary boundary map from a segmentation mask using a
-    Laplacian edge-detection kernel.
+    Derive a binary boundary map from a multi-class segmentation mask.
+    A pixel is considered a boundary pixel if at least one neighbor in its
+    neighborhood has a different semantic class label, and both pixels are valid.
+    Transitions involving ignore_index are strictly excluded.
 
     Args:
         mask: (B, H, W) integer segmentation labels
+        connectivity: 4 or 8
+        ignore_index: optional label to exclude from boundary detection
 
     Returns:
         boundary: (B, 1, H, W) float tensor, 1.0 at edges, 0.0 elsewhere
     """
-    # Laplacian 3×3 kernel
-    kernel = torch.tensor(
-        [-1, -1, -1,
-         -1,  8, -1,
-         -1, -1, -1],
-        dtype=torch.float32, device=mask.device,
-    ).reshape(1, 1, 3, 3)
+    B, H, W = mask.shape
+    valid_mask = (mask != ignore_index) if ignore_index is not None else torch.ones_like(mask, dtype=torch.bool)
+    boundary = torch.zeros((B, H, W), dtype=torch.bool, device=mask.device)
 
-    x = mask.unsqueeze(1).float()                      # (B, 1, H, W)
-    edges = F.conv2d(x, kernel, padding=1)             # (B, 1, H, W)
-    edges = edges.clamp(min=0)
-    boundary = (edges >= 0.1).float()
-    return boundary
+    shifts_4 = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+    shifts_8 = shifts_4 + [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+    shifts = shifts_8 if connectivity == 8 else shifts_4
+
+    for dy, dx in shifts:
+        src_y1 = max(0, -dy)
+        src_y2 = H - max(0, dy)
+        src_x1 = max(0, -dx)
+        src_x2 = W - max(0, dx)
+
+        dst_y1 = max(0, dy)
+        dst_y2 = H - max(0, -dy)
+        dst_x1 = max(0, dx)
+        dst_x2 = W - max(0, -dx)
+
+        curr = mask[:, src_y1:src_y2, src_x1:src_x2]
+        neighbor = mask[:, dst_y1:dst_y2, dst_x1:dst_x2]
+
+        curr_valid = valid_mask[:, src_y1:src_y2, src_x1:src_x2]
+        neighbor_valid = valid_mask[:, dst_y1:dst_y2, dst_x1:dst_x2]
+
+        diff = (curr != neighbor) & curr_valid & neighbor_valid
+        boundary[:, src_y1:src_y2, src_x1:src_x2] |= diff
+
+    return boundary.unsqueeze(1).float()
 
 
 # =====================================================================
@@ -214,7 +238,7 @@ class BoundaryVMambaLoss(nn.Module):
 
     def _get_boundary_gt(self, mask: Tensor) -> Tensor:
         """Derive boundary GT from segmentation mask."""
-        return _extract_boundary(mask)
+        return _extract_boundary(mask, connectivity=8, ignore_index=self.ignore_index)
 
     def _get_valid_mask(self, mask: Tensor) -> Tensor:
         """

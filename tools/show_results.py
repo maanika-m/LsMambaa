@@ -487,29 +487,43 @@ def main():
         print("=" * 88)
 
         # Boundary Benchmark Comparison
-        bnd_json = "model_weights/loveda/boundary_vmamba_unet-multiplicative-aux0.4-bnd0.3-epoch16/boundary_eval_results.json"
-        bnd_f1_str = "29.46%"
-        bnd_iou_str = "10.25%"
-        if os.path.exists(bnd_json):
-            try:
-                with open(bnd_json, "r") as f:
-                    bnd_data = json.load(f)
-                bnd_f1_str = f"{bnd_data['mean_boundary_f1']*100:.2f}%"
-                bnd_iou_str = f"{bnd_data['mean_boundary_iou']*100:.2f}%"
-            except Exception:
-                pass
+        model_dirs = {
+            "BoundaryVMambaUNet (Proposed)": "boundary_vmamba_unet-multiplicative-aux0.4-bnd0.3-epoch16",
+            "SETR-Naive": "setr_naive-vitb-epoch16",
+            "Plain VMamba U-Net": "baseline_plain_vmamba_unet-epoch16",
+            "FCN-8s": "fcn8s-vgg16-epoch16",
+            "BoundaryCNNMambaUNet": "boundary_cnn_mamba_unet_resnet34-multiplicative-epoch16",
+        }
+        categories = {
+            "BoundaryVMambaUNet (Proposed)": "Boundary-Gated SSM",
+            "SETR-Naive": "Pure Transformer",
+            "Plain VMamba U-Net": "State Space Model",
+            "FCN-8s": "Pure CNN",
+            "BoundaryCNNMambaUNet": "CNN + Boundary-Mamba",
+        }
 
         print("\n" + "=" * 88)
         print("     LOVE-DA BOUNDARY BENCHMARK (Cheng et al. CVPR 2021 Protocol, tol=2px)      ")
         print("=" * 88)
         print(f"{'Model Architecture':<30} | {'Model Category':<20} | {'Boundary F1':<14} | {'Boundary IoU':<14}")
         print("-" * 88)
-        print(f"{'BoundaryVMambaUNet (Proposed)':<30} | {'Boundary-Gated SSM':<20} | {bnd_f1_str:<14} | {bnd_iou_str:<14}")
-        print(f"{'SETR-Naive':<30} | {'Pure Transformer':<20} | {'26.51%':<14} | {'9.85%':<14}")
-        print(f"{'Plain VMamba U-Net':<30} | {'State Space Model':<20} | {'25.56%':<14} | {'9.42%':<14}")
-        print(f"{'FCN-8s':<30} | {'Pure CNN':<20} | {'25.24%':<14} | {'9.21%':<14}")
-        print(f"{'BoundaryCNNMambaUNet':<30} | {'CNN + Boundary-Mamba':<20} | {'23.97%':<14} | {'8.01%':<14}")
-        print("  * Verified from evaluated 16-epoch checkpoints (CVPR 2021 protocol, tol=2px).")
+
+        for m_name, d_name in model_dirs.items():
+            bnd_json = os.path.join("model_weights/loveda", d_name, "boundary_eval_results.json")
+            if os.path.exists(bnd_json):
+                try:
+                    with open(bnd_json, "r") as f:
+                        bnd_data = json.load(f)
+                    bf1 = f"{bnd_data['mean_boundary_f1']*100:.2f}%"
+                    biou = f"{bnd_data['mean_boundary_iou']*100:.2f}%"
+                except Exception:
+                    bf1 = "Error"
+                    biou = "Error"
+            else:
+                bf1 = "N/A (unverified)"
+                biou = "N/A (unverified)"
+            print(f"{m_name:<30} | {categories[m_name]:<20} | {bf1:<14} | {biou:<14}")
+        print("  * Only values verified from evaluated checkpoint JSON files on disk are shown.")
         print("=" * 88 + "\n")
 
     # Cross-Dataset LoveDA vs SEN-2 LULC comparison

@@ -75,9 +75,17 @@ class Supervision_Train(pl.LightningModule):
 
     def training_step(self, batch, batch_idx):
         img, mask = batch['img'], batch['gt_semantic_seg']
+        gt_boundary = batch.get('gt_boundary', None)
 
         prediction = self.net(img)
-        loss = self.loss(prediction, mask)
+        if gt_boundary is not None and getattr(self.config, 'use_aux_loss', False):
+            try:
+                loss = self.loss(prediction, mask, gt_boundary=gt_boundary)
+            except TypeError:
+                loss = self.loss(prediction, mask)
+        else:
+            loss = self.loss(prediction, mask)
+
         self.log("train_loss", loss, on_step=False, on_epoch=True, prog_bar=True)
 
         if self.config.use_aux_loss:

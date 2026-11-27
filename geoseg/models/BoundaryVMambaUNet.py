@@ -84,10 +84,12 @@ class BoundaryVMambaUNet(nn.Module):
         use_checkpoint: bool = True,
         use_boundary_heads: bool = True,
         gated_levels: Tuple[int, ...] = (3, 2, 1),
+        strict_pretrained: bool = False,
     ):
         super().__init__()
         self.use_boundary_heads = bool(use_boundary_heads)
         self.gated_levels = gated_levels
+        self.strict_pretrained = strict_pretrained
 
         # ---- Encoder (VMamba-Tiny) ----
         # Named ``self.backbone`` so that the GeoSeg config pattern
@@ -135,6 +137,10 @@ class BoundaryVMambaUNet(nn.Module):
             print("  Backbone: RANDOM INIT — WARNING")
             if pretrained_backbone_path:
                 print(f"  (Failed to load from: {pretrained_backbone_path})")
+                if self.strict_pretrained:
+                    raise FileNotFoundError(
+                        f"strict_pretrained=True: Failed to load required pretrained backbone weights from '{pretrained_backbone_path}'"
+                    )
             else:
                 print("  (No pretrained_backbone_path specified)")
             print("=" * 65 + "\n")
@@ -171,19 +177,20 @@ class BoundaryVMambaUNet(nn.Module):
             print("=" * 65 + "\n")
         return success
 
-    def forward(self, x: torch.Tensor):
+    def forward(self, x: torch.Tensor, return_aux: bool = False):
         """
         Args:
             x: (B, 3, H, W) – input image (e.g. 512×512)
+            return_aux: whether to return auxiliary boundary outputs in eval mode
 
         Returns:
-            Training mode:
+            Training mode or return_aux=True:
                 tuple ``(seg_logits, aux_dict)`` if use_boundary_heads is True,
                 or plain tensor ``seg_logits`` if use_boundary_heads is False.
                 - seg_logits:   (B, num_classes, H, W)
                 - aux_dict:     dict with keys
                     ``final_boundary``, ``boundary4``, ``boundary3``, ``boundary2``
-            Eval mode:
+            Eval mode (return_aux=False):
                 seg_logits:  (B, num_classes, H, W)
         """
         h, w = x.shape[2:]
@@ -228,10 +235,8 @@ class BoundaryVMambaUNet(nn.Module):
             # Baseline plain VMamba-UNet: no boundary heads or auxiliary dict
             return outputs["seg_logits"]
 
-        if self.training:
+        if self.training or return_aux:
             # Return tuple: (seg_logits, aux_dict)
-            # train_supervision.py uses prediction[0] for metrics
-            # and passes the full tuple to self.loss(prediction, mask)
             seg_logits = outputs["seg_logits"]
             aux = {
                 "final_boundary": outputs.get("final_boundary"),

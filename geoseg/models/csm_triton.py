@@ -24,6 +24,17 @@ try:
 except:
     WITH_TRITON = False
     warnings.warn("Triton not installed, fall back to pytorch implements.")
+    class _DummyTriton:
+        @staticmethod
+        def jit(fn=None, **kwargs):
+            if fn is not None:
+                return fn
+            return lambda f: f
+    triton = _DummyTriton()
+    class _DummyTL:
+        tensor = object
+        constexpr = object
+    tl = _DummyTL()
 
 # to make sure cached_property can be loaded for triton
 if WITH_TRITON:

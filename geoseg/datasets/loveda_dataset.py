@@ -72,7 +72,7 @@ class RandomScaleTriple(object):
 class SmartCropV1Triple(object):
     """Crop applied identically to image, mask, and boundary map with rejection sampling."""
 
-    def __init__(self, crop_size=512, max_ratio=0.75, ignore_index=255, nopad=False):
+    def __init__(self, crop_size=512, max_ratio=0.75, ignore_index=7, nopad=False):
         if isinstance(crop_size, numbers.Number):
             self.crop_size = (int(crop_size), int(crop_size))
         else:
@@ -150,7 +150,7 @@ def train_aug(img, mask, boundary=None):
     if boundary is None:
         crop_aug = Compose([
             RandomScale(scale_list=[0.75, 1.0, 1.25, 1.5], mode='value'),
-            SmartCropV1(crop_size=512, max_ratio=0.75, ignore_index=255, nopad=False)
+            SmartCropV1(crop_size=512, max_ratio=0.75, ignore_index=7, nopad=False)
         ])
         img, mask = crop_aug(img, mask)
         img, mask = np.array(img), np.array(mask)
@@ -159,7 +159,7 @@ def train_aug(img, mask, boundary=None):
 
     crop_aug = ComposeTriple([
         RandomScaleTriple(scale_list=[0.75, 1.0, 1.25, 1.5], mode='value'),
-        SmartCropV1Triple(crop_size=512, max_ratio=0.75, ignore_index=255, nopad=False)
+        SmartCropV1Triple(crop_size=512, max_ratio=0.75, ignore_index=7, nopad=False)
     ])
     img, mask, boundary = crop_aug(img, mask, boundary)
 

@@ -247,8 +247,9 @@ def main():
         callbacks.append(early_stopping)
 
     model = Supervision_Train(config)
-    if config.pretrained_ckpt_path:
-        model = Supervision_Train.load_from_checkpoint(config.pretrained_ckpt_path, config=config)
+    pretrained_ckpt = getattr(config, 'pretrained_ckpt_path', None)
+    if pretrained_ckpt:
+        model = Supervision_Train.load_from_checkpoint(pretrained_ckpt, config=config)
 
     grad_clip = getattr(config, 'gradient_clip_val', getattr(config, 'grad_clip', None))
     accumulate_grad = getattr(config, 'accumulate_grad_batches', 1)
@@ -269,7 +270,8 @@ def main():
                          limit_val_batches=limit_val_batches,
                          callbacks=callbacks, strategy='auto',
                          logger=logger)
-    trainer.fit(model=model, ckpt_path=config.resume_ckpt_path)
+    resume_ckpt = getattr(config, 'resume_ckpt_path', None)
+    trainer.fit(model=model, ckpt_path=resume_ckpt)
 
 
 if __name__ == "__main__":

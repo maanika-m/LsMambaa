@@ -91,7 +91,7 @@ python3 train_supervision.py -c config/loveda/fair_matched_benchmark.py --model_
 # 3. Ablation B (Boundary Supervision Only, no skip gating)
 python3 train_supervision.py -c config/loveda/fair_matched_benchmark.py --model_variant supervision_only
 
-# 4. Ablation C (Single-Stage Gate at level 2 only)
+# 4. Ablation C (Single-Stage Gate at level 3)
 python3 train_supervision.py -c config/loveda/fair_matched_benchmark.py --model_variant single_stage_gate
 ```
 
@@ -102,7 +102,19 @@ python3 train_supervision.py -c config/loveda/fair_matched_benchmark.py --model_
 Evaluate models on the official LoveDA validation split (1,669 images) using the CVPR 2021 Boundary IoU/F1 protocol with a 2-pixel tolerance:
 
 ```bash
-python3 tools/eval_boundary_loveda.py -c config/loveda/fair_matched_benchmark.py -t
+# Evaluate each variant with eval.py (or tools/eval_boundary_loveda.py):
+python3 eval.py -c config/loveda/fair_matched_benchmark.py --model_variant proposed --ckpt model_weights/loveda/fair_boundary_vmamba_unet-progressive-epoch16/last.ckpt --amp
+python3 eval.py -c config/loveda/fair_matched_benchmark.py --model_variant plain_vmamba --ckpt model_weights/loveda/fair_plain_vmamba_unet-epoch16/last.ckpt --amp
+python3 eval.py -c config/loveda/fair_matched_benchmark.py --model_variant supervision_only --ckpt model_weights/loveda/fair_boundary_vmamba_unet-supervision_only-epoch16/last.ckpt --amp
+python3 eval.py -c config/loveda/fair_matched_benchmark.py --model_variant single_stage_gate --ckpt model_weights/loveda/fair_boundary_vmamba_unet-single_stage-epoch16/last.ckpt --amp
+
+# Alternatively using dedicated configs:
+python3 eval.py -c config/loveda/boundary_vmamba_unet.py --ckpt model_weights/loveda/boundary_vmamba_unet-multiplicative-aux0.4-bnd0.3-epoch16/last.ckpt --amp
+python3 eval.py -c config/loveda/baseline_plain_vmamba_unet.py --ckpt model_weights/loveda/baseline_plain_vmamba_unet-epoch16/last.ckpt --amp
+python3 eval.py -c config/loveda/baseline_boundary_aux_only.py --ckpt model_weights/loveda/baseline_boundary_aux_only-aux0.4-bnd0.3-epoch16/last.ckpt --amp
+python3 eval.py -c config/loveda/single_stage_gate.py --ckpt model_weights/loveda/single_stage_gate-multiplicative-aux0.4-bnd0.3-epoch16/last.ckpt --amp
+
+# View parsed summary table:
 python3 tools/show_results.py
 ```
 

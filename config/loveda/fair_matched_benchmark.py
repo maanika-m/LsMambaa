@@ -145,7 +145,7 @@ elif model_variant == "single_stage_gate":
         gate_type="multiplicative",
         pretrained_backbone_path=pretrained_backbone_path,
         use_boundary_heads=True,
-        gated_levels=(2,),  # Single gate at level 2 only
+        gated_levels=(3,),  # Single gate at level 3 (res3 gated by boundary4) matching paper
         strict_pretrained=True,
     )
     loss = BoundaryVMambaLoss(
@@ -155,6 +155,9 @@ elif model_variant == "single_stage_gate":
         lambda_bnd=0.3,
     )
     use_aux_loss = True
+
+pretrained_ckpt_path = None
+resume_ckpt_path = None
 
 weights_path = f"model_weights/loveda/{weights_name}"
 log_name = f"loveda/{weights_name}"

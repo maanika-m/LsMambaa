@@ -28,9 +28,10 @@ def main():
     parser.add_argument("--batch_size", type=int, default=2)
     parser.add_argument("--num_workers", type=int, default=8)
     parser.add_argument("--amp", action="store_true", help="Enable FP16 AMP for faster inference")
+    parser.add_argument("--model_variant", type=str, default=None, choices=["proposed", "plain_vmamba", "supervision_only", "single_stage_gate"], help="Model variant when using fair_matched_benchmark.py")
     parser.add_argument("--limit_batches", type=int, default=None, help="Optionally limit evaluation to first N batches")
     parser.add_argument("--save_json", type=str, default=None, help="Path to save evaluation summary JSON")
-    args = parser.parse_args()
+    args, _ = parser.parse_known_args()
 
     config_path = args.config
     ckpt_path = args.ckpt

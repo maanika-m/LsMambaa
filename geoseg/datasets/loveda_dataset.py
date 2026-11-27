@@ -316,8 +316,11 @@ class LoveDATrainDataset(Dataset):
         if osp.isfile(boundary_name):
             boundary = Image.open(boundary_name).convert('L')
         else:
-            # Fallback to zero boundary map of matching spatial size if not yet generated
-            boundary = Image.fromarray(np.zeros((mask.size[1], mask.size[0]), dtype=np.uint8))
+            raise FileNotFoundError(
+                f"Boundary ground-truth map not found at '{boundary_name}'. "
+                f"Missing precomputed boundary maps must NOT silently become all-zero targets. "
+                f"Please run 'python tools/generate_boundary_maps.py --data-root {self.data_root} ...' first."
+            )
 
         return img, mask, boundary
 

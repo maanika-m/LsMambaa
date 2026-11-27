@@ -103,6 +103,33 @@ class TestRegressionFixes(unittest.TestCase):
         prec, rec, bf1 = compute_boundary_f1_precision_recall(bnd, bnd, tolerance=2)
         self.assertAlmostEqual(bf1, 1.0, places=4)
 
+    def test_regression_06_benchmark_config_attributes(self):
+        """Regression test: fair_matched_benchmark must provide pretrained_ckpt_path and resume_ckpt_path."""
+        from tools.cfg import py2cfg
+        cfg = py2cfg("config/loveda/fair_matched_benchmark.py")
+        self.assertTrue(hasattr(cfg, "pretrained_ckpt_path"))
+        self.assertIsNone(cfg.pretrained_ckpt_path)
+        self.assertTrue(hasattr(cfg, "resume_ckpt_path"))
+        self.assertIsNone(cfg.resume_ckpt_path)
+        self.assertTrue(hasattr(cfg, "weights_name"))
+        self.assertIn("fair_", cfg.weights_name)
+
+    def test_regression_07_loveda_dataset_missing_boundary_raises(self):
+        """Regression test: Missing boundary map on disk must raise FileNotFoundError, not silent zero array."""
+        from geoseg.datasets.loveda_dataset import LoveDATrainDataset
+        # Instantiate with non-existent data root
+        ds = LoveDATrainDataset.__new__(LoveDATrainDataset)
+        ds.data_root = "data/LoveDA/Train"
+        ds.img_dir = "images_png"
+        ds.mask_dir = "masks_png_convert"
+        ds.boundary_dir = "masks_png_boundary"
+        ds.img_suffix = ".png"
+        ds.mask_suffix = ".png"
+        ds.img_ids = [("99999", "Urban")]
+
+        with self.assertRaises(FileNotFoundError):
+            ds.load_img_mask_boundary(0)
+
 
 if __name__ == "__main__":
     unittest.main()
